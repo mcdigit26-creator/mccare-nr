@@ -177,6 +177,81 @@
     .off-btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; width: auto; margin-top: 0; font-size: 11px; }
     .off-preview { margin-top: 8px; max-height: 140px; border-radius: 8px; border: 1px solid #cbd5e1; display: none; }
     .off-status-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.2); }
+
+    /* MODAL KONFIRMASI KELUAR PWA */
+    .pwa-exit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .pwa-exit-overlay.show {
+      display: flex;
+    }
+    .pwa-exit-box {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 320px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      animation: pwaPopIn 0.18s ease-out;
+    }
+    @keyframes pwaPopIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .pwa-exit-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 9999px;
+      background: #fef2f2;
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-exit-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .pwa-exit-desc {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+    .pwa-exit-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .pwa-exit-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pwa-exit-cancel {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .pwa-exit-confirm {
+      background: #dc2626;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -196,39 +271,6 @@
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen"
     allowfullscreen>
   </iframe>
-
-  <script>
-    // Hilangkan splash screen setelah EMR selesai dimuat
-    const iframe = document.getElementById('appFrame');
-    const loader = document.getElementById('splashLoader');
-
-    iframe.addEventListener('load', () => {
-    loader.classList.add('fade-out');
-    setTimeout(() => loader.style.display = 'none', 400);
-  });
-
-  // Langsung tutup splash screen jika HP sedang offline
-  if (!navigator.onLine) {
-    loader.style.display = 'none';
-  }
-
-  // Pengaman: tetap tutup splash maksimal 5 detik jika jaringan lambat
-  setTimeout(() => {
-    if (loader.style.display !== 'none') {
-      loader.classList.add('fade-out');
-      setTimeout(() => loader.style.display = 'none', 400);
-    }
-  }, 5000);
-
-    // Daftarkan Service Worker agar syarat Install PWA Android terpenuhi
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('PWA Service Worker aktif'))
-          .catch(err => console.error('SW gagal:', err));
-      });
-    }
-  </script>
 
   <!-- TOMBOL MENGAMBANG MODE OFFLINE -->
   <button type="button" id="btnOpenOfflineMode" class="offline-fab" title="Mode Darurat Homecare Offline">
@@ -289,7 +331,7 @@
 
         <label class="off-label">Foto Perkembangan Luka (Otomatis 300-480 KB)</label>
         <input type="file" id="offCpptFotoInput" accept="image/*" class="off-input">
-        <img id="offCpptFotoPreview" class="off-preview">
+        <img id="offCpptFotoPreview" class="off-preview" alt="Preview Foto CPPT">
 
         <button type="submit" id="btnSaveOffCppt" class="off-btn off-btn-primary">Simpan ke Memori HP</button>
       </form>
@@ -319,7 +361,7 @@
         <textarea id="offRegKeluhan" rows="2" class="off-textarea"></textarea>
         <label class="off-label">Foto Awal Luka (Otomatis 300-480 KB)</label>
         <input type="file" id="offRegFotoInput" accept="image/*" class="off-input">
-        <img id="offRegFotoPreview" class="off-preview">
+        <img id="offRegFotoPreview" class="off-preview" alt="Preview Foto Awal">
 
         <button type="submit" id="btnSaveOffReg" class="off-btn off-btn-primary">Simpan ke Memori HP</button>
       </form>
@@ -342,12 +384,67 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI KELUAR PWA -->
+  <div id="pwaExitModal" class="pwa-exit-overlay" role="dialog" aria-modal="true">
+    <div class="pwa-exit-box">
+      <div class="pwa-exit-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </div>
+      <h3 class="pwa-exit-title">Keluar dari Aplikasi?</h3>
+      <p class="pwa-exit-desc">Pastikan data pasien atau catatan CPPT yang sedang diisi sudah tersimpan sebelum menutup aplikasi.</p>
+      <div class="pwa-exit-actions">
+        <button type="button" id="btnPwaCancelExit" class="pwa-exit-btn pwa-exit-cancel">Batal</button>
+        <button type="button" id="btnPwaConfirmExit" class="pwa-exit-btn pwa-exit-confirm">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT 1: SPLASH SCREEN & SERVICE WORKER -->
+  <script>
+    const iframe = document.getElementById('appFrame');
+    const loader = document.getElementById('splashLoader');
+
+    iframe.addEventListener('load', () => {
+      loader.classList.add('fade-out');
+      setTimeout(() => loader.style.display = 'none', 400);
+    });
+
+    // Langsung tutup splash screen jika HP sedang offline
+    if (!navigator.onLine) {
+      loader.style.display = 'none';
+    }
+
+    // Pengaman: tetap tutup splash maksimal 5 detik jika jaringan lambat / kuota habis
+    setTimeout(() => {
+      if (loader.style.display !== 'none') {
+        loader.classList.add('fade-out');
+        setTimeout(() => loader.style.display = 'none', 400);
+      }
+    }, 5000);
+
+    // Daftarkan Service Worker agar syarat Install & Offline Shell PWA terpenuhi
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('PWA Service Worker aktif'))
+          .catch(err => console.error('SW gagal:', err));
+      });
+    }
+  </script>
+
+  <!-- SCRIPT 2: MODE OFFLINE HOMECARE (INDEXEDDB + KOMPRESI + SINKRONISASI) -->
   <script>
     (function () {
       const DB_NAME = 'MCCareOfflineDB';
       const STORE_NAME = 'offlineQueue';
       let cpptFotoBase64 = '';
       let regFotoBase64 = '';
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
 
       // --- 1. INDEXEDDB HELPER (TAHAN FOTO BESAR) ---
       function openDB() {
@@ -470,8 +567,8 @@
           <div class="off-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-size:11px;font-weight:800;color:${it.type === 'CPPT' ? '#0f766e' : '#2563eb'};">${it.type === 'CPPT' ? 'CPPT HOMECARE' : 'PASIEN BARU'}</div>
-              <div style="font-size:13px;font-weight:700;">${(it.data.Nama_Pasien || it.data.ID_Rekam_Medis || '-')}</div>
-              <div style="font-size:11px;color:#64748b;">${it.savedAt} ${it.hasPhoto ? '• + Foto' : ''}</div>
+              <div style="font-size:13px;font-weight:700;">${escapeHtml(it.data.Nama_Pasien || it.data.ID_Rekam_Medis || '-')}</div>
+              <div style="font-size:11px;color:#64748b;">${escapeHtml(it.savedAt)} ${it.hasPhoto ? '• + Foto' : ''}</div>
             </div>
             <button type="button" class="off-btn off-btn-danger" data-del-id="${it.id}">Hapus</button>
           </div>
@@ -508,14 +605,16 @@
         if (!f) return;
         cpptFotoBase64 = await compressOfflineImg(f);
         const img = document.getElementById('offCpptFotoPreview');
-        img.src = cpptFotoBase64; img.style.display = 'block';
+        img.src = cpptFotoBase64;
+        img.style.display = 'block';
       };
       document.getElementById('offRegFotoInput').onchange = async (e) => {
         const f = e.target.files[0];
         if (!f) return;
         regFotoBase64 = await compressOfflineImg(f);
         const img = document.getElementById('offRegFotoPreview');
-        img.src = regFotoBase64; img.style.display = 'block';
+        img.src = regFotoBase64;
+        img.style.display = 'block';
       };
 
       // Simpan CPPT ke IndexedDB
@@ -644,6 +743,50 @@
 
       updateNetworkUI();
       refreshQueueUI();
+    })();
+  </script>
+
+  <!-- SCRIPT 3: KONFIRMASI KELUAR PWA (PENAHAN TOMBOL BACK ANDROID) -->
+  <script>
+    (function () {
+      const exitModal = document.getElementById('pwaExitModal');
+      const offlinePanel = document.getElementById('offlinePanel');
+      const btnCancel = document.getElementById('btnPwaCancelExit');
+      const btnConfirm = document.getElementById('btnPwaConfirmExit');
+      let allowExit = false;
+
+      function armBackGuard() {
+        if (!history.state || !history.state.pwaGuard) {
+          history.pushState({ pwaGuard: true }, '', location.href);
+        }
+      }
+
+      window.addEventListener('load', armBackGuard);
+
+      window.addEventListener('popstate', function () {
+        if (allowExit) return;
+
+        // Jika Panel Mode Offline sedang terbuka, tombol Back menutup panelnya dulu
+        if (offlinePanel && offlinePanel.classList.contains('show')) {
+          offlinePanel.classList.remove('show');
+          armBackGuard();
+          return;
+        }
+
+        exitModal.classList.add('show');
+      });
+
+      btnCancel.addEventListener('click', function () {
+        exitModal.classList.remove('show');
+        armBackGuard();
+      });
+
+      btnConfirm.addEventListener('click', function () {
+        allowExit = true;
+        exitModal.classList.remove('show');
+        history.back();
+        setTimeout(() => window.close(), 150);
+      });
     })();
   </script>
 </body>
