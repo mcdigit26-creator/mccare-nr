@@ -66,6 +66,117 @@
       font-size: 12px;
       color: #64748b;
     }
+
+    /* TOMBOL & PANEL MODE OFFLINE HOMECARE */
+    .offline-fab {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 99990;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: 700 12px system-ui, sans-serif;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .offline-fab.has-queue { background: #d97706; }
+    .offline-fab.is-offline { background: #dc2626; }
+    .offline-badge {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .offline-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 99995;
+      background: #f1f5f9;
+      display: none;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+    .offline-panel.show { display: flex; }
+    .offline-header {
+      background: #0f766e;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .offline-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .offline-tab {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .offline-tab.active {
+      color: #0f766e;
+      border-bottom-color: #0f766e;
+    }
+    .offline-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    .off-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .off-label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin: 8px 0 4px; }
+    .off-input, .off-textarea, .off-select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .off-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .off-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .off-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .off-btn-primary { background: #0f766e; color: #fff; }
+    .off-btn-sync { background: #2563eb; color: #fff; }
+    .off-btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; width: auto; margin-top: 0; font-size: 11px; }
+    .off-preview { margin-top: 8px; max-height: 140px; border-radius: 8px; border: 1px solid #cbd5e1; display: none; }
+    .off-status-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.2); }
   </style>
 </head>
 <body>
@@ -113,5 +224,117 @@
       });
     }
   </script>
+
+  <!-- TOMBOL MENGAMBANG MODE OFFLINE -->
+  <button type="button" id="btnOpenOfflineMode" class="offline-fab" title="Mode Darurat Homecare Offline">
+    <span id="offlineFabText">Mode Offline</span>
+    <span id="offlineQueueBadge" class="offline-badge" style="display:none;">0</span>
+  </button>
+
+  <!-- PANEL MODE DARURAT OFFLINE HOMECARE -->
+  <div id="offlinePanel" class="offline-panel">
+    <div class="offline-header">
+      <div>
+        <div style="font-weight:800;font-size:15px;">Mode Darurat Homecare</div>
+        <div id="netStatusText" class="off-status-pill" style="display:inline-block;margin-top:4px;">Memeriksa jaringan...</div>
+      </div>
+      <button type="button" id="btnCloseOfflineMode" style="background:rgba(255,255,255,0.2);color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">Kembali ke EMR</button>
+    </div>
+
+    <div class="offline-tabs">
+      <button type="button" class="offline-tab active" data-tab="cppt">CPPT Offline</button>
+      <button type="button" class="offline-tab" data-tab="reg">Pasien Baru</button>
+      <button type="button" class="offline-tab" data-tab="queue">Antrean (<span id="tabQueueCount">0</span>)</button>
+    </div>
+
+    <div class="offline-body">
+      <!-- TAB 1: CPPT OFFLINE -->
+      <form id="offCpptForm" class="off-card" data-panel="cppt">
+        <div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:4px;">Simpan CPPT Sementara di HP</div>
+        <div class="off-grid-2">
+          <div>
+            <label class="off-label">No. RM (Jika Ingat)</label>
+            <input type="text" id="offCpptRM" class="off-input" placeholder="RM-2026-001">
+          </div>
+          <div>
+            <label class="off-label">Nama Pasien *</label>
+            <input type="text" id="offCpptNama" class="off-input" required placeholder="Nama lengkap pasien">
+          </div>
+        </div>
+        <label class="off-label">Waktu Kunjungan</label>
+        <input type="datetime-local" id="offCpptWaktu" class="off-input" required>
+
+        <label class="off-label">Subjektif (S)</label>
+        <textarea id="offCpptS" rows="2" class="off-textarea" placeholder="Keluhan pasien..."></textarea>
+        <label class="off-label">Objektif (O)</label>
+        <textarea id="offCpptO" rows="2" class="off-textarea" placeholder="Kondisi luka, TTV..."></textarea>
+        <label class="off-label">Analisis (A)</label>
+        <textarea id="offCpptA" rows="2" class="off-textarea" placeholder="Perkembangan masalah..."></textarea>
+        <label class="off-label">Perencanaan (P)</label>
+        <textarea id="offCpptP" rows="2" class="off-textarea" placeholder="Tindakan & rencana..."></textarea>
+
+        <div class="off-grid-3">
+          <div><label class="off-label">Panjang (cm)</label><input type="number" step="0.1" id="offCpptPanjang" class="off-input"></div>
+          <div><label class="off-label">Lebar (cm)</label><input type="number" step="0.1" id="offCpptLebar" class="off-input"></div>
+          <div><label class="off-label">Dalam (cm)</label><input type="number" step="0.1" id="offCpptDalam" class="off-input"></div>
+        </div>
+
+        <label class="off-label">Jadwal Kontrol Berikutnya (Opsional)</label>
+        <input type="date" id="offCpptKontrol" class="off-input">
+
+        <label class="off-label">Foto Perkembangan Luka (Otomatis 300-480 KB)</label>
+        <input type="file" id="offCpptFotoInput" accept="image/*" class="off-input">
+        <img id="offCpptFotoPreview" class="off-preview">
+
+        <button type="submit" id="btnSaveOffCppt" class="off-btn off-btn-primary">Simpan ke Memori HP</button>
+      </form>
+
+      <!-- TAB 2: REGISTRASI PASIEN BARU OFFLINE -->
+      <form id="offRegForm" class="off-card" data-panel="reg" style="display:none;">
+        <div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:4px;">Registrasi Pasien Baru (Offline)</div>
+        <label class="off-label">Nama Pasien *</label>
+        <input type="text" id="offRegNama" class="off-input" required>
+        <div class="off-grid-2">
+          <div><label class="off-label">NIK</label><input type="text" id="offRegNIK" class="off-input"></div>
+          <div><label class="off-label">No. HP / WA</label><input type="tel" id="offRegHP" class="off-input"></div>
+        </div>
+        <div class="off-grid-2">
+          <div><label class="off-label">Tgl Lahir</label><input type="date" id="offRegTglLahir" class="off-input"></div>
+          <div>
+            <label class="off-label">Jenis Kelamin</label>
+            <select id="offRegJK" class="off-select">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+        </div>
+        <label class="off-label">Alamat</label>
+        <textarea id="offRegAlamat" rows="2" class="off-textarea"></textarea>
+        <label class="off-label">Keluhan Utama</label>
+        <textarea id="offRegKeluhan" rows="2" class="off-textarea"></textarea>
+        <label class="off-label">Foto Awal Luka (Otomatis 300-480 KB)</label>
+        <input type="file" id="offRegFotoInput" accept="image/*" class="off-input">
+        <img id="offRegFotoPreview" class="off-preview">
+
+        <button type="submit" id="btnSaveOffReg" class="off-btn off-btn-primary">Simpan ke Memori HP</button>
+      </form>
+
+      <!-- TAB 3: ANTREAN & SINKRONISASI -->
+      <div id="offQueueSection" data-panel="queue" style="display:none;">
+        <div class="off-card">
+          <div style="font-weight:800;font-size:13px;color:#1d4ed8;margin-bottom:6px;">Verifikasi Staf untuk Upload ke Server</div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Masukkan akun EMR Anda. Data yang berhasil di-upload akan langsung dihapus dari HP demi keamanan pasien.</div>
+          <div class="off-grid-2">
+            <div><label class="off-label">Email Staf</label><input type="email" id="syncEmail" class="off-input" placeholder="email@klinik.com"></div>
+            <div><label class="off-label">Password EMR</label><input type="password" id="syncPassword" class="off-input" placeholder="••••••••"></div>
+          </div>
+          <button type="button" id="btnSyncAllNow" class="off-btn off-btn-sync">Upload / Sinkronisasi Sekarang</button>
+          <div id="syncProgressMsg" style="font-size:12px;margin-top:8px;font-weight:600;color:#334155;"></div>
+        </div>
+
+        <div id="offQueueList"></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
