@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mccare-pwa-shell-v1';
+const CACHE_NAME = 'mccare-pwa-shell-v2';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -18,8 +18,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Selalu ambil data terbaru dari jaringan agar data EMR selalu realtime
+  // Jangan cegat request POST (sinkronisasi data offline ke server)
+  if (event.request.method !== 'GET') return;
+
+  // Selalu ambil data terbaru dari jaringan agar data EMR selalu realtime,
+  // fallback ke cache / index.html jika HP sedang offline total
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request).catch(() =>
+      caches.match(event.request).then((res) => res || caches.match('./index.html'))
+    )
   );
 });
