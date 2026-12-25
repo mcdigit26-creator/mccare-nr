@@ -336,5 +336,310 @@
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      const DB_NAME = 'MCCareOfflineDB';
+      const STORE_NAME = 'offlineQueue';
+      let cpptFotoBase64 = '';
+      let regFotoBase64 = '';
+
+      // --- 1. INDEXEDDB HELPER (TAHAN FOTO BESAR) ---
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function addQueueItem(item) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).add(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getAllQueueItems() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteQueueItem(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      // --- 2. KOMPRESI FOTO ADAPTIF (300 - 480 KB) ---
+      function compressOfflineImg(file, maxKB = 480, maxDim = 1600) {
+        return new Promise((resolve) => {
+          if (!file) return resolve('');
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const orig = ev.target.result;
+            if (file.size <= 500 * 1024) return resolve(orig);
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              let q = 0.90;
+              let out = c.toDataURL('image/jpeg', q);
+              const kb = (u) => Math.round(((u.length - u.indexOf(',') - 1) * 3 / 4) / 1024);
+              while (kb(out) > maxKB && q > 0.55) {
+                q = Math.round((q - 0.05) * 100) / 100;
+                out = c.toDataURL('image/jpeg', q);
+              }
+              resolve(out);
+            };
+            img.onerror = () => resolve(orig);
+            img.src = orig;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // --- 3. UI & NAVIGASI PANEL ---
+      const panel = document.getElementById('offlinePanel');
+      const fab = document.getElementById('btnOpenOfflineMode');
+      const badge = document.getElementById('offlineQueueBadge');
+      const fabText = document.getElementById('offlineFabText');
+      const netText = document.getElementById('netStatusText');
+
+      function setDefaultNow() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('offCpptWaktu').value = now.toISOString().slice(0, 16);
+      }
+      setDefaultNow();
+
+      function updateNetworkUI() {
+        const online = navigator.onLine;
+        netText.textContent = online ? 'Status: Online (Siap Sinkronisasi)' : 'Status: Offline (Simpan di HP)';
+        fab.classList.toggle('is-offline', !online);
+        fabText.textContent = online ? 'Mode Offline' : 'Offline! Buka Form';
+        if (!online) panel.classList.add('show');
+      }
+
+      async function refreshQueueUI() {
+        const items = await getAllQueueItems();
+        document.getElementById('tabQueueCount').textContent = items.length;
+        badge.textContent = items.length;
+        badge.style.display = items.length > 0 ? 'inline-block' : 'none';
+        fab.classList.toggle('has-queue', items.length > 0 && navigator.onLine);
+
+        const listEl = document.getElementById('offQueueList');
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="off-card" style="text-align:center;color:#64748b;font-size:12px;">Tidak ada data tertunda di memori HP.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(it => `
+          <div class="off-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:${it.type === 'CPPT' ? '#0f766e' : '#2563eb'};">${it.type === 'CPPT' ? 'CPPT HOMECARE' : 'PASIEN BARU'}</div>
+              <div style="font-size:13px;font-weight:700;">${(it.data.Nama_Pasien || it.data.ID_Rekam_Medis || '-')}</div>
+              <div style="font-size:11px;color:#64748b;">${it.savedAt} ${it.hasPhoto ? '• + Foto' : ''}</div>
+            </div>
+            <button type="button" class="off-btn off-btn-danger" data-del-id="${it.id}">Hapus</button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.onclick = async () => {
+            if (confirm('Hapus data antrean ini dari HP?')) {
+              await deleteQueueItem(Number(btn.dataset.delId));
+              refreshQueueUI();
+            }
+          };
+        });
+      }
+
+      fab.onclick = () => { panel.classList.add('show'); refreshQueueUI(); };
+      document.getElementById('btnCloseOfflineMode').onclick = () => panel.classList.remove('show');
+
+      document.querySelectorAll('.offline-tab').forEach(tab => {
+        tab.onclick = () => {
+          document.querySelectorAll('.offline-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const target = tab.dataset.tab;
+          document.querySelectorAll('[data-panel]').forEach(p => {
+            p.style.display = (p.dataset.panel === target) ? 'block' : 'none';
+          });
+          if (target === 'queue') refreshQueueUI();
+        };
+      });
+
+      // Preview Foto
+      document.getElementById('offCpptFotoInput').onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        cpptFotoBase64 = await compressOfflineImg(f);
+        const img = document.getElementById('offCpptFotoPreview');
+        img.src = cpptFotoBase64; img.style.display = 'block';
+      };
+      document.getElementById('offRegFotoInput').onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        regFotoBase64 = await compressOfflineImg(f);
+        const img = document.getElementById('offRegFotoPreview');
+        img.src = regFotoBase64; img.style.display = 'block';
+      };
+
+      // Simpan CPPT ke IndexedDB
+      document.getElementById('offCpptForm').onsubmit = async (e) => {
+        e.preventDefault();
+        await addQueueItem({
+          type: 'CPPT',
+          savedAt: new Date().toLocaleString('id-ID'),
+          hasPhoto: !!cpptFotoBase64,
+          data: {
+            ID_Rekam_Medis: document.getElementById('offCpptRM').value.trim(),
+            Nama_Pasien: document.getElementById('offCpptNama').value.trim(),
+            Waktu_Catatan: document.getElementById('offCpptWaktu').value,
+            Evaluasi_Subjektif: document.getElementById('offCpptS').value.trim(),
+            Evaluasi_Objektif: document.getElementById('offCpptO').value.trim(),
+            Evaluasi_Analisis: document.getElementById('offCpptA').value.trim(),
+            Evaluasi_Perencanaan: document.getElementById('offCpptP').value.trim(),
+            Luka_Panjang: document.getElementById('offCpptPanjang').value,
+            Luka_Lebar: document.getElementById('offCpptLebar').value,
+            Luka_Dalam: document.getElementById('offCpptDalam').value,
+            Tgl_Kontrol: document.getElementById('offCpptKontrol').value,
+            Foto_Base64: cpptFotoBase64
+          }
+        });
+        e.target.reset();
+        cpptFotoBase64 = '';
+        document.getElementById('offCpptFotoPreview').style.display = 'none';
+        setDefaultNow();
+        await refreshQueueUI();
+        alert('CPPT tersimpan aman di memori HP! Jangan lupa sinkronisasi saat sinyal normal.');
+      };
+
+      // Simpan Pasien Baru ke IndexedDB
+      document.getElementById('offRegForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        await addQueueItem({
+          type: 'REGISTRASI',
+          savedAt: new Date().toLocaleString('id-ID'),
+          hasPhoto: !!regFotoBase64,
+          data: {
+            Waktu_Masuk: now.toISOString().slice(0, 16),
+            Nama_Pasien: document.getElementById('offRegNama').value.trim(),
+            NIK: document.getElementById('offRegNIK').value.trim(),
+            No_Telp: document.getElementById('offRegHP').value.trim(),
+            Tanggal_Lahir: document.getElementById('offRegTglLahir').value,
+            Jenis_Kelamin: document.getElementById('offRegJK').value,
+            Alamat: document.getElementById('offRegAlamat').value.trim(),
+            Keluhan_Utama: document.getElementById('offRegKeluhan').value.trim(),
+            Foto_Awal_Base64: regFotoBase64
+          }
+        });
+        e.target.reset();
+        regFotoBase64 = '';
+        document.getElementById('offRegFotoPreview').style.display = 'none';
+        await refreshQueueUI();
+        alert('Data Pasien Baru tersimpan aman di memori HP!');
+      };
+
+      // --- 4. SINKRONISASI KE SERVER GOOGLE (doPost) ---
+      document.getElementById('btnSyncAllNow').onclick = async () => {
+        const email = document.getElementById('syncEmail').value.trim();
+        const password = document.getElementById('syncPassword').value.trim();
+        const msgEl = document.getElementById('syncProgressMsg');
+        const btn = document.getElementById('btnSyncAllNow');
+
+        if (!navigator.onLine) return alert('HP masih offline. Aktifkan internet terlebih dahulu.');
+        if (!email || !password) return alert('Masukkan Email & Password EMR Anda untuk verifikasi upload.');
+
+        const items = await getAllQueueItems();
+        if (items.length === 0) return alert('Tidak ada data yang perlu disinkronisasi.');
+
+        const execUrl = document.getElementById('appFrame').getAttribute('src');
+        btn.disabled = true;
+        let sukses = 0, gagal = 0;
+
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          msgEl.textContent = `Mengunggah data ${i + 1} dari ${items.length}...`;
+          try {
+            const resp = await fetch(execUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ email, password, type: item.type, data: item.data }),
+              redirect: 'follow'
+            });
+            const resJson = await resp.json();
+            if (resJson && resJson.success) {
+              await deleteQueueItem(item.id);
+              sukses++;
+            } else {
+              gagal++;
+              alert(`Gagal upload (${item.data.Nama_Pasien || item.data.ID_Rekam_Medis}): ${resJson.message || 'Error'}`);
+            }
+          } catch (err) {
+            gagal++;
+            alert('Koneksi terputus / server Google belum merespons: ' + err.message);
+            break;
+          }
+        }
+
+        btn.disabled = false;
+        document.getElementById('syncPassword').value = '';
+        msgEl.textContent = `Selesai: ${sukses} berhasil di-upload & dihapus dari HP, ${gagal} gagal.`;
+        await refreshQueueUI();
+
+        // Reload iframe EMR jika semua sukses agar data baru langsung tampil
+        if (sukses > 0 && gagal === 0) {
+          const frame = document.getElementById('appFrame');
+          frame.src = frame.src;
+        }
+      };
+
+      // Deteksi otomatis saat sinyal kembali normal
+      window.addEventListener('online', async () => {
+        updateNetworkUI();
+        const items = await getAllQueueItems();
+        if (items.length > 0) {
+          panel.classList.add('show');
+          document.querySelector('.offline-tab[data-tab="queue"]').click();
+          document.getElementById('syncProgressMsg').textContent = `Sinyal kembali normal! Ada ${items.length} data siap di-upload.`;
+        }
+      });
+      window.addEventListener('offline', updateNetworkUI);
+
+      updateNetworkUI();
+      refreshQueueUI();
+    })();
+  </script>
 </body>
 </html>
