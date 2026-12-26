@@ -20,10 +20,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #f8fafc;
+      width: 100%; height: 100dvh; overflow: hidden; background-color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #appFrame { width: 100%; height: 100%; border: none; display: block; }
@@ -68,9 +65,7 @@
       font-size: 12px; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; cursor: pointer;
     }
     .offline-tab.active { color: #0f766e; border-bottom-color: #0f766e; }
-    .offline-body {
-      flex: 1; overflow-y: auto; padding: 12px; max-width: 600px; width: 100%; margin: 0 auto;
-    }
+    .offline-body { flex: 1; overflow-y: auto; padding: 12px; max-width: 600px; width: 100%; margin: 0 auto; }
     .off-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px; margin-bottom: 12px; }
     .off-label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin: 8px 0 4px; }
     .off-input, .off-textarea, .off-select {
@@ -89,19 +84,16 @@
     .off-btn-cache { background: #0d9488; color: #fff; padding: 9px; font-size: 12px; }
     .off-btn-sm { width: auto; margin-top: 0; padding: 6px 10px; font-size: 11px; border-radius: 8px; }
     .off-btn-edit { background: #e0f2fe; color: #0369a1; }
+    .off-btn-inv { background: #dcfce7; color: #15803d; }
     .off-btn-danger { background: #fee2e2; color: #b91c1c; }
     .off-preview { margin-top: 8px; max-height: 130px; border-radius: 8px; border: 1px solid #cbd5e1; display: none; }
     .off-status-pill { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.2); display: inline-block; margin-top: 3px; }
 
-    /* MODE TOGGLE (PASIEN BARU / LAMA) */
+    /* MODE TOGGLE & ACCORDION */
     .mode-switch { display: flex; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
-    .mode-btn {
-      flex: 1; padding: 8px; border: none; border-radius: 9px; font-size: 12px; font-weight: 700;
-      color: #64748b; background: transparent; cursor: pointer;
-    }
+    .mode-btn { flex: 1; padding: 8px; border: none; border-radius: 9px; font-size: 12px; font-weight: 700; color: #64748b; background: transparent; cursor: pointer; }
     .mode-btn.active { background: #0f766e; color: #fff; box-shadow: 0 2px 6px rgba(15,118,110,0.25); }
 
-    /* ACCORDION */
     .acc-item { border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
     .acc-head {
       width: 100%; text-align: left; padding: 11px 13px; border: none; background: #f8fafc;
@@ -113,7 +105,7 @@
     .acc-item.open .acc-arrow { transform: rotate(180deg); }
     .acc-arrow { transition: transform 0.2s; font-size: 11px; }
 
-    /* AUTOCOMPLETE PASIEN OFFLINE */
+    /* AUTOCOMPLETE & CHECKBOX */
     .ac-wrap { position: relative; }
     .ac-list {
       position: absolute; left: 0; right: 0; top: 100%; z-index: 50;
@@ -122,35 +114,54 @@
     }
     .ac-item { padding: 8px 10px; font-size: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .ac-item:hover { background: #f0fdfa; }
-
-    /* CHECKBOX GROUP 3S & TWA */
     .cb-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .cb-chip {
-      display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; cursor: pointer;
-    }
+    .cb-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; cursor: pointer; }
 
-    /* MODAL UMUM (KELUAR PWA & KOREKSI RM) */
+    /* BILLING BOX OFFLINE */
+    .bill-box { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 11px; margin-top: 12px; }
+    .bill-row { display: flex; gap: 6px; align-items: center; background: #fff; border: 1px solid #fecdd3; border-radius: 8px; padding: 6px; margin-bottom: 6px; }
+    .bill-summary { background: #fff; border: 1px dashed #fda4af; border-radius: 10px; padding: 9px 10px; margin-top: 8px; font-size: 12px; }
+    .bill-sum-line { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .bill-sum-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; color: #0f766e; border-top: 1px solid #e2e8f0; padding-top: 5px; margin-top: 4px; }
+
+    /* MODAL OVERLAY (KELUAR, KOREKSI RM, INVOICE OFFLINE) */
     .pwa-exit-overlay {
-      position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .pwa-exit-overlay.show { display: flex; }
     .pwa-exit-box {
-      background: #fff; border-radius: 20px; width: 100%; max-width: 340px; padding: 22px 18px;
-      text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); animation: pwaPopIn 0.18s ease-out;
+      background: #fff; border-radius: 20px; width: 100%; max-width: 360px; max-height: 92vh; overflow-y: auto;
+      padding: 20px 18px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); animation: pwaPopIn 0.18s ease-out;
     }
     @keyframes pwaPopIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .pwa-exit-icon {
-      width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 9999px;
-      background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center;
-    }
+    .pwa-exit-icon { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 9999px; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; }
     .pwa-exit-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #1e293b; }
-    .pwa-exit-desc { margin: 0 0 18px; font-size: 13px; color: #64748b; line-height: 1.45; }
-    .pwa-exit-actions { display: flex; gap: 10px; }
-    .pwa-exit-btn { flex: 1; padding: 11px 14px; border: none; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .pwa-exit-desc { margin: 0 0 16px; font-size: 13px; color: #64748b; line-height: 1.45; }
+    .pwa-exit-actions { display: flex; gap: 8px; }
+    .pwa-exit-btn { flex: 1; padding: 10px 12px; border: none; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .pwa-exit-cancel { background: #f1f5f9; color: #334155; }
     .pwa-exit-confirm { background: #dc2626; color: #fff; }
+
+    /* STRUK INVOICE OFFLINE */
+    .inv-paper { text-align: left; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff; font-size: 12px; color: #0f172a; }
+    .inv-stamp {
+      display: inline-block; padding: 3px 10px; border-radius: 6px; font-weight: 900; font-size: 11px; letter-spacing: 0.8px;
+    }
+    .inv-stamp.lunas { background: #dcfce7; color: #15803d; border: 1.5px solid #16a34a; }
+    .inv-stamp.belum { background: #fee2e2; color: #b91c1c; border: 1.5px solid #dc2626; }
+    .inv-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11px; }
+    .inv-table th { border-bottom: 1.5px solid #334155; padding: 4px 2px; text-align: left; }
+    .inv-table td { border-bottom: 1px dashed #cbd5e1; padding: 5px 2px; vertical-align: top; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #offlineInvoicePaper, #offlineInvoicePaper * { visibility: visible !important; }
+      #offlineInvoicePaper {
+        position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important;
+        border: none !important; padding: 10mm !important; background: #fff !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -177,7 +188,7 @@
     <span id="offlineQueueBadge" class="offline-badge" style="display:none;">0</span>
   </button>
 
-  <!-- PANEL MODE DARURAT OFFLINE HOMECARE (OPSI B) -->
+  <!-- PANEL MODE DARURAT OFFLINE HOMECARE -->
   <div id="offlinePanel" class="offline-panel">
     <div class="offline-header">
       <div>
@@ -196,12 +207,12 @@
 
     <div class="offline-body">
 
-      <!-- TAB 1: CPPT OFFLINE -->
+      <!-- TAB 1: CPPT OFFLINE + BILLING -->
       <form id="offCpptForm" class="off-card" data-panel="cppt">
         <div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:6px;">Catatan Perkembangan (CPPT) Offline</div>
 
         <div class="ac-wrap">
-          <label class="off-label">Cari Pasien Lama (Ketik Nama / No. RM / 4 Digit HP)</label>
+          <label class="off-label">Cari Pasien Lama (Nama / No. RM / 4 Digit HP)</label>
           <input type="text" id="cpptSearchInput" class="off-input" placeholder="Ketik minimal 2 huruf..." autocomplete="off">
           <div id="cpptAcList" class="ac-list"></div>
         </div>
@@ -237,10 +248,54 @@
         <input type="file" id="offCpptFotoInput" accept="image/*" class="off-input">
         <img id="offCpptFotoPreview" class="off-preview" alt="Preview CPPT">
 
+        <!-- BILLING CPPT OFFLINE -->
+        <div class="bill-box" id="cpptBillSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+            <strong style="font-size:12px;color:#be123c;">Billing & Pembayaran (Opsional)</strong>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="off-btn off-btn-sm" style="background:#be123c;color:#fff;" onclick="window.addOffBillRow('cppt', false)">+ Tarif/BHP</button>
+              <button type="button" class="off-btn off-btn-sm" style="background:#475569;color:#fff;" onclick="window.addOffBillRow('cppt', true)">+ Manual</button>
+            </div>
+          </div>
+          <div id="cpptBillRows"></div>
+          <div class="off-grid-2">
+            <div>
+              <label class="off-label">Diskon</label>
+              <div style="display:flex;gap:4px;">
+                <select id="cpptDiscType" class="off-select" style="width:62px;padding:6px;" onchange="window.calcOffBill('cppt')">
+                  <option value="rp">Rp</option>
+                  <option value="pct">%</option>
+                </select>
+                <input type="number" id="cpptDiscVal" class="off-input" placeholder="0" min="0" oninput="window.calcOffBill('cppt')">
+              </div>
+            </div>
+            <div>
+              <label class="off-label">Status Pembayaran</label>
+              <select id="cpptPayStatus" class="off-select" onchange="window.togglePayMetode('cppt')">
+                <option value="Lunas">Lunas (Langsung Bayar)</option>
+                <option value="Belum Bayar">Belum Bayar (Tagihan)</option>
+              </select>
+            </div>
+          </div>
+          <div id="cpptPayMetodeWrap">
+            <label class="off-label">Metode Pembayaran</label>
+            <select id="cpptPayMetode" class="off-select">
+              <option value="Tunai">Tunai</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="QRIS">QRIS</option>
+            </select>
+          </div>
+          <div class="bill-summary" id="cpptBillSummary" style="display:none;">
+            <div class="bill-sum-line"><span>Subtotal</span><span id="cpptSubTxt">Rp 0</span></div>
+            <div class="bill-sum-line" style="color:#dc2626;"><span>Diskon</span><span id="cpptDiscTxt">- Rp 0</span></div>
+            <div class="bill-sum-total"><span>Total Bayar</span><span id="cpptTotTxt">Rp 0</span></div>
+          </div>
+        </div>
+
         <button type="submit" class="off-btn off-btn-primary">Simpan CPPT ke Memori HP</button>
       </form>
 
-      <!-- TAB 2: PENGKAJIAN & ASUHAN LENGKAP (PASIEN BARU & PASIEN LAMA) -->
+      <!-- TAB 2: PENGKAJIAN & ASUHAN LENGKAP (PASIEN BARU & PASIEN LAMA) + BILLING -->
       <form id="offFullForm" data-panel="full" style="display:none;">
         <div class="mode-switch">
           <button type="button" class="mode-btn active" id="btnModeBaru">Pasien Baru</button>
@@ -251,7 +306,6 @@
         <div class="acc-item open">
           <button type="button" class="acc-head"><span>1. Identitas Pasien & Foto Awal</span><span class="acc-arrow">▼</span></button>
           <div class="acc-body">
-            <!-- Khusus Pasien Lama -->
             <div id="boxSearchLama" style="display:none;">
               <div class="ac-wrap">
                 <label class="off-label">Cari Pasien Lama (Cache Offline)</label>
@@ -269,7 +323,6 @@
               <div><label class="off-label">Waktu Kunjungan *</label><input type="datetime-local" id="fullWaktu" class="off-input" required></div>
             </div>
 
-            <!-- Khusus Pasien Baru -->
             <div id="boxIdentitasBaru">
               <div class="off-grid-2">
                 <div><label class="off-label">NIK</label><input type="text" id="fullNIK" class="off-input"></div>
@@ -319,29 +372,25 @@
               <option value="Sopor">Sopor</option>
               <option value="Koma">Koma</option>
             </select>
-
             <div class="off-grid-4">
               <div><label class="off-label">TD</label><input type="text" id="fullTD" class="off-input" placeholder="120/80"></div>
               <div><label class="off-label">Nadi</label><input type="number" id="fullNadi" class="off-input" placeholder="80"></div>
               <div><label class="off-label">RR</label><input type="number" id="fullRR" class="off-input" placeholder="20"></div>
               <div><label class="off-label">Suhu °C</label><input type="number" step="0.1" id="fullSuhu" class="off-input" placeholder="36.5"></div>
             </div>
-
             <div class="off-grid-3">
               <div><label class="off-label">TB (cm)</label><input type="number" id="fullTB" class="off-input" placeholder="165"></div>
               <div><label class="off-label">BB (kg)</label><input type="number" step="0.1" id="fullBB" class="off-input" placeholder="60"></div>
               <div><label class="off-label">IMT (Auto)</label><input type="text" id="fullIMT" class="off-input" readonly style="background:#f8fafc;"></div>
             </div>
-
             <div class="off-grid-2">
-              <div><label class="off-label">Riwayat Penyakit Sekarang</label><textarea id="fullRiwSkrg" rows="2" class="off-textarea"></textarea></div>
-              <div><label class="off-label">Riwayat Penyakit Dahulu</label><textarea id="fullRiwDhl" rows="2" class="off-textarea"></textarea></div>
+              <div><label class="off-label">Riwayat Sekarang</label><textarea id="fullRiwSkrg" rows="2" class="off-textarea"></textarea></div>
+              <div><label class="off-label">Riwayat Dahulu</label><textarea id="fullRiwDhl" rows="2" class="off-textarea"></textarea></div>
             </div>
             <div class="off-grid-2">
               <div><label class="off-label">Riwayat Alergi</label><input type="text" id="fullAlergi" class="off-input" placeholder="Tidak ada / ..."></div>
               <div><label class="off-label">Obat Saat Ini</label><input type="text" id="fullObat" class="off-input" placeholder="Metformin, dll"></div>
             </div>
-
             <label class="off-label">Pengkajian Nyeri (PQRST)</label>
             <div class="off-grid-3">
               <input type="text" id="fullNyeriP" class="off-input" placeholder="P (Pemicu)">
@@ -365,7 +414,6 @@
               <div><label class="off-label">D (cm)</label><input type="number" step="0.1" id="fullLukaD" class="off-input"></div>
               <div><label class="off-label">Grade</label><input type="text" id="fullLukaGrade" class="off-input" placeholder="1-4"></div>
             </div>
-
             <label class="off-label">Komposisi Warna Dasar Luka (%)</label>
             <div class="off-grid-4">
               <input type="number" id="fullWarnaPink" class="off-input" placeholder="Pink %">
@@ -373,7 +421,6 @@
               <input type="number" id="fullWarnaKuning" class="off-input" placeholder="Kuning %">
               <input type="number" id="fullWarnaHitam" class="off-input" placeholder="Hitam %">
             </div>
-
             <label class="off-label">TWA Luka (Centang yang sesuai)</label>
             <div class="cb-box" id="fullTwaBox">
               <label class="cb-chip"><input type="checkbox" value="Eksudat Minimal"> Eksudat Minimal</label>
@@ -386,10 +433,8 @@
               <label class="cb-chip"><input type="checkbox" value="Undermine/Goa"> Undermine</label>
             </div>
 
-            <label class="off-label" style="margin-top:12px;color:#0f766e;">Diagnosis Keperawatan (Dari Kamus 3S)</label>
-            <select id="fullDiagSelect" class="off-select">
-              <option value="">-- Pilih Diagnosis (Atau ketik manual di bawah) --</option>
-            </select>
+            <label class="off-label" style="margin-top:12px;color:#0f766e;">Diagnosis Keperawatan (Kamus 3S)</label>
+            <select id="fullDiagSelect" class="off-select"><option value="">-- Pilih Diagnosis --</option></select>
             <div class="off-grid-2" style="margin-top:6px;">
               <input type="text" id="fullDiagBD" class="off-input" placeholder="b.d (Penyebab)">
               <input type="text" id="fullDiagDD" class="off-input" placeholder="d.d (Tanda/Gejala)">
@@ -398,15 +443,15 @@
 
             <label class="off-label">Target Luaran (SLKI)</label>
             <div id="fullLuaranChips" class="cb-box"></div>
-            <textarea id="fullLuaranText" rows="2" class="off-textarea" style="margin-top:4px;" placeholder="Target luaran..."></textarea>
+            <textarea id="fullLuaranText" rows="2" class="off-textarea" style="margin-top:4px;"></textarea>
 
             <label class="off-label">Rencana Intervensi (SIKI)</label>
             <div id="fullIntvChips" class="cb-box"></div>
-            <textarea id="fullIntvText" rows="2" class="off-textarea" style="margin-top:4px;" placeholder="Rencana intervensi..."></textarea>
+            <textarea id="fullIntvText" rows="2" class="off-textarea" style="margin-top:4px;"></textarea>
 
             <label class="off-label">Implementasi Tindakan</label>
             <div id="fullImplChips" class="cb-box"></div>
-            <textarea id="fullImplText" rows="2" class="off-textarea" style="margin-top:4px;" placeholder="Implementasi tindakan..."></textarea>
+            <textarea id="fullImplText" rows="2" class="off-textarea" style="margin-top:4px;"></textarea>
           </div>
         </div>
 
@@ -414,15 +459,10 @@
         <div class="acc-item">
           <button type="button" class="acc-head"><span>4. Evaluasi (SOAP), Status & Foto Evaluasi</span><span class="acc-arrow">▼</span></button>
           <div class="acc-body">
-            <label class="off-label">Subjektif (S)</label>
-            <textarea id="fullEvalS" rows="2" class="off-textarea"></textarea>
-            <label class="off-label">Objektif (O)</label>
-            <textarea id="fullEvalO" rows="2" class="off-textarea"></textarea>
-            <label class="off-label">Analisis (A)</label>
-            <textarea id="fullEvalA" rows="2" class="off-textarea"></textarea>
-            <label class="off-label">Perencanaan (P)</label>
-            <textarea id="fullEvalP" rows="2" class="off-textarea"></textarea>
-
+            <label class="off-label">Subjektif (S)</label><textarea id="fullEvalS" rows="2" class="off-textarea"></textarea>
+            <label class="off-label">Objektif (O)</label><textarea id="fullEvalO" rows="2" class="off-textarea"></textarea>
+            <label class="off-label">Analisis (A)</label><textarea id="fullEvalA" rows="2" class="off-textarea"></textarea>
+            <label class="off-label">Perencanaan (P)</label><textarea id="fullEvalP" rows="2" class="off-textarea"></textarea>
             <div class="off-grid-2">
               <div>
                 <label class="off-label">Status Asuhan</label>
@@ -432,15 +472,55 @@
                   <option value="Rujuk">Rujuk</option>
                 </select>
               </div>
-              <div>
-                <label class="off-label">Jadwal Kontrol</label>
-                <input type="date" id="fullKontrol" class="off-input">
-              </div>
+              <div><label class="off-label">Jadwal Kontrol</label><input type="date" id="fullKontrol" class="off-input"></div>
             </div>
-
             <label class="off-label">Foto Evaluasi Pasca-Tindakan (Otomatis 300-480 KB)</label>
             <input type="file" id="fullFotoEvalInput" accept="image/*" class="off-input">
             <img id="fullFotoEvalPreview" class="off-preview" alt="Preview Foto Evaluasi">
+          </div>
+        </div>
+
+        <!-- ACCORDION 5: BILLING, DISKON & PEMBAYARAN -->
+        <div class="acc-item">
+          <button type="button" class="acc-head" style="color:#be123c;background:#fff1f2;"><span>5. Billing, Diskon & Pembayaran (Opsional)</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body">
+            <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;margin-bottom:8px;">
+              <button type="button" class="off-btn off-btn-sm" style="background:#be123c;color:#fff;" onclick="window.addOffBillRow('full', false)">+ Tarif/BHP</button>
+              <button type="button" class="off-btn off-btn-sm" style="background:#475569;color:#fff;" onclick="window.addOffBillRow('full', true)">+ Manual</button>
+            </div>
+            <div id="fullBillRows"></div>
+            <div class="off-grid-2">
+              <div>
+                <label class="off-label">Diskon</label>
+                <div style="display:flex;gap:4px;">
+                  <select id="fullDiscType" class="off-select" style="width:62px;padding:6px;" onchange="window.calcOffBill('full')">
+                    <option value="rp">Rp</option>
+                    <option value="pct">%</option>
+                  </select>
+                  <input type="number" id="fullDiscVal" class="off-input" placeholder="0" min="0" oninput="window.calcOffBill('full')">
+                </div>
+              </div>
+              <div>
+                <label class="off-label">Status Pembayaran</label>
+                <select id="fullPayStatus" class="off-select" onchange="window.togglePayMetode('full')">
+                  <option value="Lunas">Lunas (Langsung Bayar)</option>
+                  <option value="Belum Bayar">Belum Bayar (Tagihan)</option>
+                </select>
+              </div>
+            </div>
+            <div id="fullPayMetodeWrap">
+              <label class="off-label">Metode Pembayaran</label>
+              <select id="fullPayMetode" class="off-select">
+                <option value="Tunai">Tunai</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+            </div>
+            <div class="bill-summary" id="fullBillSummary" style="display:none;">
+              <div class="bill-sum-line"><span>Subtotal</span><span id="fullSubTxt">Rp 0</span></div>
+              <div class="bill-sum-line" style="color:#dc2626;"><span>Diskon</span><span id="fullDiscTxt">- Rp 0</span></div>
+              <div class="bill-sum-total"><span>Total Bayar</span><span id="fullTotTxt">Rp 0</span></div>
+            </div>
           </div>
         </div>
 
@@ -452,7 +532,7 @@
         <div class="off-card">
           <div style="font-weight:800;font-size:13px;color:#1d4ed8;margin-bottom:4px;">Verifikasi Staf (Sinkronisasi & Update Cache)</div>
           <div style="font-size:11px;color:#64748b;margin-bottom:8px;">
-            Sebelum berangkat homecare, klik <strong>Siapkan Cache Homecare</strong> agar daftar pasien & Kamus 3S tersimpan offline di HP.
+            Sebelum homecare, klik <strong>Siapkan Cache Homecare</strong> agar daftar pasien, Kamus 3S, dan Master Tarif tersimpan di HP.
           </div>
           <div class="off-grid-2">
             <div><label class="off-label">Email Staf</label><input type="email" id="syncEmail" class="off-input" placeholder="email@klinik.com"></div>
@@ -464,10 +544,66 @@
           </div>
           <div id="syncProgressMsg" style="font-size:12px;margin-top:8px;font-weight:600;color:#334155;"></div>
         </div>
-
         <div id="offQueueList"></div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- MODAL INVOICE OFFLINE (TAMPIL INSTAN + SIMPAN PNG + CETAK + SALIN WA) -->
+  <div id="offlineInvoiceModal" class="pwa-exit-overlay" role="dialog" aria-modal="true">
+    <div class="pwa-exit-box" style="max-width:390px;">
+      <div id="offlineInvoicePaper" class="inv-paper">
+        <div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:8px;">
+          <div style="font-weight:900;font-size:15px;color:#0f766e;">MC CARE CLINIC</div>
+          <div style="font-size:10px;color:#475569;">Layanan Perawatan Luka Modern &amp; Homecare | Jambi</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px;">
+          <div style="font-size:11px;line-height:1.45;">
+            <div><strong>No:</strong> <span id="invNoTxt" style="font-family:monospace;">-</span></div>
+            <div><strong>Tgl:</strong> <span id="invTglTxt">-</span></div>
+            <div><strong>Pasien:</strong> <span id="invPasienTxt">-</span></div>
+            <div id="invRmRow"><strong>No. RM:</strong> <span id="invRmTxt">-</span></div>
+          </div>
+          <div style="text-align:right;">
+            <span id="invStatusStamp" class="inv-stamp lunas">LUNAS</span>
+            <div id="invMetodeTxt" style="font-size:10px;color:#475569;margin-top:3px;font-weight:700;"></div>
+          </div>
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Layanan / BHP</th>
+              <th style="text-align:center;width:32px;">Qty</th>
+              <th style="text-align:right;width:82px;">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="invItemsBody"></tbody>
+        </table>
+
+        <div style="font-size:11px;margin-top:6px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+            <span>Subtotal</span><span id="invSubTxt">Rp 0</span>
+          </div>
+          <div id="invDiscRow" style="display:flex;justify-content:space-between;color:#dc2626;margin-bottom:2px;">
+            <span>Diskon <span id="invDiscLbl"></span></span><span id="invDiscTxt">- Rp 0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:900;font-size:14px;color:#0f766e;border-top:1.5px solid #0f766e;padding-top:5px;margin-top:4px;">
+            <span>TOTAL</span><span id="invGrandTxt">Rp 0</span>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:10px;color:#64748b;margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:6px;">
+          Terima kasih atas kepercayaan Anda kepada MC Care Clinic.<br>Semoga lekas sembuh.
+        </div>
+      </div>
+
+      <div class="pwa-exit-actions" style="margin-top:12px;">
+        <button type="button" id="btnInvSavePng" class="pwa-exit-btn" style="background:#0f766e;color:#fff;">Simpan PNG</button>
+        <button type="button" id="btnInvCopyWa" class="pwa-exit-btn" style="background:#16a34a;color:#fff;">Salin WA</button>
+        <button type="button" id="btnInvPrint" class="pwa-exit-btn" style="background:#2563eb;color:#fff;">Cetak</button>
+      </div>
+      <button type="button" id="btnCloseInvModal" class="off-btn pwa-exit-cancel" style="margin-top:8px;padding:9px;">Tutup Struk</button>
     </div>
   </div>
 
@@ -475,14 +611,11 @@
   <div id="editQueueModal" class="pwa-exit-overlay" role="dialog" aria-modal="true">
     <div class="pwa-exit-box" style="text-align:left;">
       <h3 class="pwa-exit-title" style="text-align:center;">Koreksi Identitas Antrean</h3>
-      <p class="pwa-exit-desc" style="text-align:center;margin-bottom:12px;">Perbaiki No. RM, No. HP, atau Nama Pasien tanpa menghapus data pengkajian & foto yang sudah tersimpan.</p>
+      <p class="pwa-exit-desc" style="text-align:center;margin-bottom:12px;">Perbaiki No. RM, No. HP, atau Nama Pasien tanpa menghapus data pengkajian, foto, atau billing.</p>
       <input type="hidden" id="editQueueId">
-      <label class="off-label">No. RM</label>
-      <input type="text" id="editQueueRM" class="off-input" placeholder="RM-2026-001">
-      <label class="off-label">Nama Pasien</label>
-      <input type="text" id="editQueueNama" class="off-input">
-      <label class="off-label">No. HP / WA</label>
-      <input type="tel" id="editQueueHP" class="off-input">
+      <label class="off-label">No. RM</label><input type="text" id="editQueueRM" class="off-input" placeholder="RM-2026-001">
+      <label class="off-label">Nama Pasien</label><input type="text" id="editQueueNama" class="off-input">
+      <label class="off-label">No. HP / WA</label><input type="tel" id="editQueueHP" class="off-input">
       <div class="pwa-exit-actions" style="margin-top:16px;">
         <button type="button" id="btnCancelEditQueue" class="pwa-exit-btn pwa-exit-cancel">Batal</button>
         <button type="button" id="btnSaveEditQueue" class="pwa-exit-btn" style="background:#0f766e;color:#fff;">Simpan Koreksi</button>
@@ -533,7 +666,7 @@
     }
   </script>
 
-  <!-- SCRIPT 2: MODE OFFLINE HOMECARE LENGKAP (OPSI B) -->
+  <!-- SCRIPT 2: MODE OFFLINE HOMECARE LENGKAP + BILLING & INVOICE INSTAN -->
   <script>
     (function () {
       const DB_NAME = 'MCCareOfflineDB';
@@ -543,14 +676,16 @@
       let cpptFotoBase64 = '';
       let fullFotoAwalBase64 = '';
       let fullFotoEvalBase64 = '';
-      let fullMode = 'BARU'; // 'BARU' atau 'LAMA'
-      let offlineBundle = { updatedAt: '', patients: [], kamus: {}, layanan: [] };
+      let fullMode = 'BARU';
+      let offlineBundle = { updatedAt: '', patients: [], kamus: {}, layanan: [], tarif: [] };
+      let activeInvoiceObj = null;
 
+      const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
       function escapeHtml(str) {
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      // --- 1. INDEXEDDB HELPER ---
+      // --- 1. INDEXEDDB ---
       function openDB() {
         return new Promise((resolve, reject) => {
           const req = indexedDB.open(DB_NAME, 1);
@@ -622,7 +757,6 @@
               ctx.fillStyle = '#FFFFFF';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
-
               let q = 0.90;
               let out = c.toDataURL('image/jpeg', q);
               const kb = (u) => Math.round(((u.length - u.indexOf(',') - 1) * 3 / 4) / 1024);
@@ -639,7 +773,285 @@
         });
       }
 
-      // --- 3. LOAD & RENDER CACHE BUNDLE (DIREKTORI PASIEN + KAMUS 3S + LAYANAN) ---
+      // --- 3. BILLING BUILDER OFFLINE (CPPT & FULL) ---
+      window.addOffBillRow = function (prefix, isManual) {
+        const container = document.getElementById(prefix + 'BillRows');
+        const row = document.createElement('div');
+        row.className = 'bill-row';
+        row.dataset.manual = isManual ? '1' : '0';
+
+        if (isManual) {
+          row.innerHTML = `
+            <input type="text" class="off-input b-name" placeholder="Nama item / transport" style="flex:2;padding:6px;font-size:11px;" oninput="window.calcOffBill('${prefix}')">
+            <input type="number" class="off-input b-price" placeholder="Harga" style="width:78px;padding:6px;font-size:11px;" oninput="window.calcOffBill('${prefix}')">
+            <input type="number" class="off-input b-qty" value="1" min="1" style="width:44px;padding:6px;font-size:11px;text-align:center;" oninput="window.calcOffBill('${prefix}')">
+            <button type="button" class="off-btn off-btn-sm off-btn-danger" onclick="this.parentElement.remove();window.calcOffBill('${prefix}')">X</button>
+          `;
+        } else {
+          const tarifList = offlineBundle.tarif || [];
+          let opts = '<option value="">-- Pilih Tarif / BHP --</option>';
+          if (tarifList.length === 0) {
+            opts += '<option value="">(Cache Tarif kosong — gunakan + Manual)</option>';
+          } else {
+            tarifList.forEach((t, i) => {
+              opts += `<option value="${i}">[${escapeHtml((t.kategori || 'Jasa').substring(0, 4))}] ${escapeHtml(t.nama)} (${fmtRp(t.harga)})</option>`;
+            });
+          }
+          row.innerHTML = `
+            <select class="off-select b-sel" style="flex:1;padding:6px;font-size:11px;" onchange="window.calcOffBill('${prefix}')">${opts}</select>
+            <input type="number" class="off-input b-qty" value="1" min="1" style="width:48px;padding:6px;font-size:11px;text-align:center;" oninput="window.calcOffBill('${prefix}')">
+            <button type="button" class="off-btn off-btn-sm off-btn-danger" onclick="this.parentElement.remove();window.calcOffBill('${prefix}')">X</button>
+          `;
+        }
+        container.appendChild(row);
+        window.calcOffBill(prefix);
+      };
+
+      window.togglePayMetode = function (prefix) {
+        const st = document.getElementById(prefix + 'PayStatus').value;
+        document.getElementById(prefix + 'PayMetodeWrap').style.display = (st === 'Lunas') ? 'block' : 'none';
+      };
+
+      function collectOffBill(prefix) {
+        const rows = document.querySelectorAll('#' + prefix + 'BillRows .bill-row');
+        const items = [];
+        let subtotal = 0;
+
+        rows.forEach(r => {
+          const qty = Math.max(1, parseInt(r.querySelector('.b-qty').value, 10) || 1);
+          if (r.dataset.manual === '1') {
+            const nama = r.querySelector('.b-name').value.trim();
+            const harga = Number(r.querySelector('.b-price').value) || 0;
+            if (nama && harga > 0) {
+              items.push({ nama, kategori: 'Jasa', harga, qty, insentif: 0, subtotal: harga * qty });
+              subtotal += harga * qty;
+            }
+          } else {
+            const idx = r.querySelector('.b-sel').value;
+            if (idx !== '' && offlineBundle.tarif && offlineBundle.tarif[idx]) {
+              const t = offlineBundle.tarif[idx];
+              const sub = (Number(t.harga) || 0) * qty;
+              items.push({ nama: t.nama, kategori: t.kategori || 'Jasa', harga: Number(t.harga) || 0, qty, insentif: Number(t.insentif) || 0, subtotal: sub });
+              subtotal += sub;
+            }
+          }
+        });
+
+        const discType = document.getElementById(prefix + 'DiscType').value;
+        const discRaw = Math.max(0, Number(document.getElementById(prefix + 'DiscVal').value) || 0);
+        let diskonNominal = 0;
+        let diskonLabel = '';
+        if (discRaw > 0 && subtotal > 0) {
+          if (discType === 'pct') {
+            const pct = Math.min(100, discRaw);
+            diskonNominal = Math.round(subtotal * (pct / 100));
+            diskonLabel = pct + '%';
+          } else {
+            diskonNominal = Math.min(subtotal, discRaw);
+            diskonLabel = fmtRp(diskonNominal);
+          }
+        }
+        const grandTotal = Math.max(0, subtotal - diskonNominal);
+        const status = document.getElementById(prefix + 'PayStatus').value;
+        const metode = status === 'Lunas' ? document.getElementById(prefix + 'PayMetode').value : '';
+
+        return { items, subtotal, diskonNominal, diskonLabel, grandTotal, status, metode };
+      }
+
+      window.calcOffBill = function (prefix) {
+        const b = collectOffBill(prefix);
+        const sumEl = document.getElementById(prefix + 'BillSummary');
+        if (b.items.length === 0) { sumEl.style.display = 'none'; return; }
+        sumEl.style.display = 'block';
+        document.getElementById(prefix + 'SubTxt').textContent = fmtRp(b.subtotal);
+        document.getElementById(prefix + 'DiscTxt').textContent = '- ' + fmtRp(b.diskonNominal);
+        document.getElementById(prefix + 'TotTxt').textContent = fmtRp(b.grandTotal);
+      };
+
+      function resetOffBill(prefix) {
+        document.getElementById(prefix + 'BillRows').innerHTML = '';
+        document.getElementById(prefix + 'DiscVal').value = '';
+        document.getElementById(prefix + 'PayStatus').value = 'Lunas';
+        window.togglePayMetode(prefix);
+        window.calcOffBill(prefix);
+      }
+
+      // --- 4. MODAL INVOICE OFFLINE (TAMPIL + SIMPAN PNG + SALIN WA + CETAK) ---
+      const invModal = document.getElementById('offlineInvoiceModal');
+
+      function openOfflineInvoice(billing, meta) {
+        if (!billing || !billing.items || billing.items.length === 0) return;
+        activeInvoiceObj = { billing, meta };
+
+        document.getElementById('invNoTxt').textContent = billing.invoiceNo || '-';
+        document.getElementById('invTglTxt').textContent = meta.waktu || '-';
+        document.getElementById('invPasienTxt').textContent = meta.nama || '-';
+        if (meta.rm) {
+          document.getElementById('invRmRow').style.display = 'block';
+          document.getElementById('invRmTxt').textContent = meta.rm;
+        } else {
+          document.getElementById('invRmRow').style.display = 'none';
+        }
+
+        const stamp = document.getElementById('invStatusStamp');
+        const isLunas = billing.status === 'Lunas';
+        stamp.textContent = isLunas ? 'LUNAS' : 'BELUM BAYAR';
+        stamp.className = 'inv-stamp ' + (isLunas ? 'lunas' : 'belum');
+        document.getElementById('invMetodeTxt').textContent = isLunas ? ('Via: ' + (billing.metode || 'Tunai')) : 'Tagihan Homecare';
+
+        document.getElementById('invItemsBody').innerHTML = billing.items.map(it => `
+          <tr>
+            <td>${escapeHtml(it.nama)}<div style="font-size:10px;color:#64748b;">@${fmtRp(it.harga)}</div></td>
+            <td style="text-align:center;">${it.qty}</td>
+            <td style="text-align:right;font-weight:700;">${fmtRp(it.subtotal)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('invSubTxt').textContent = fmtRp(billing.subtotal);
+        if (billing.diskonNominal > 0) {
+          document.getElementById('invDiscRow').style.display = 'flex';
+          document.getElementById('invDiscLbl').textContent = billing.diskonLabel ? `(${billing.diskonLabel})` : '';
+          document.getElementById('invDiscTxt').textContent = '- ' + fmtRp(billing.diskonNominal);
+        } else {
+          document.getElementById('invDiscRow').style.display = 'none';
+        }
+        document.getElementById('invGrandTxt').textContent = fmtRp(billing.grandTotal);
+        invModal.classList.add('show');
+      }
+
+      document.getElementById('btnCloseInvModal').onclick = () => invModal.classList.remove('show');
+      document.getElementById('btnInvPrint').onclick = () => window.print();
+
+      document.getElementById('btnInvCopyWa').onclick = async () => {
+        if (!activeInvoiceObj) return;
+        const { billing, meta } = activeInvoiceObj;
+        const lines = [
+          '*MC CARE CLINIC — STRUK PEMBAYARAN*',
+          `No. Invoice: ${billing.invoiceNo}`,
+          `Tanggal: ${meta.waktu}`,
+          `Pasien: ${meta.nama}` + (meta.rm ? ` (${meta.rm})` : ''),
+          `Status: *${billing.status.toUpperCase()}*` + (billing.status === 'Lunas' ? ` (${billing.metode})` : ''),
+          '--------------------------------',
+          ...billing.items.map(i => `• ${i.nama} (${i.qty}x) : ${fmtRp(i.subtotal)}`),
+          '--------------------------------',
+          `Subtotal: ${fmtRp(billing.subtotal)}`,
+          ...(billing.diskonNominal > 0 ? [`Diskon: - ${fmtRp(billing.diskonNominal)}`] : []),
+          `*TOTAL: ${fmtRp(billing.grandTotal)}*`,
+          '',
+          'Terima kasih telah mempercayakan perawatan Anda kepada MC Care Clinic.'
+        ];
+        try {
+          await navigator.clipboard.writeText(lines.join('\n'));
+          alert('Teks struk berhasil disalin! Siap ditempel ke WhatsApp.');
+        } catch (e) {
+          prompt('Salin teks struk di bawah ini:', lines.join('\n'));
+        }
+      };
+
+      // Simpan Struk sebagai Gambar PNG (100% Offline via Canvas)
+      document.getElementById('btnInvSavePng').onclick = () => {
+        if (!activeInvoiceObj) return;
+        const { billing, meta } = activeInvoiceObj;
+        const W = 540;
+        const H = 360 + (billing.items.length * 42) + (billing.diskonNominal > 0 ? 28 : 0);
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Header
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MC CARE CLINIC', W / 2, 42);
+        ctx.fillStyle = '#475569';
+        ctx.font = '13px sans-serif';
+        ctx.fillText('Layanan Perawatan Luka Modern & Homecare | Jambi', W / 2, 64);
+
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(28, 80); ctx.lineTo(W - 28, 80); ctx.stroke();
+
+        // Info & Stamp
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('No: ' + billing.invoiceNo, 28, 108);
+        ctx.fillText('Tgl: ' + meta.waktu, 28, 130);
+        ctx.fillText('Pasien: ' + meta.nama + (meta.rm ? ' (' + meta.rm + ')' : ''), 28, 152);
+
+        const isLunas = billing.status === 'Lunas';
+        ctx.fillStyle = isLunas ? '#dcfce7' : '#fee2e2';
+        ctx.fillRect(W - 155, 92, 127, 32);
+        ctx.strokeStyle = isLunas ? '#16a34a' : '#dc2626';
+        ctx.strokeRect(W - 155, 92, 127, 32);
+        ctx.fillStyle = isLunas ? '#15803d' : '#b91c1c';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isLunas ? 'LUNAS' : 'BELUM BAYAR', W - 91, 113);
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(isLunas ? ('Via: ' + billing.metode) : 'Tagihan', W - 91, 142);
+
+        // Tabel Header
+        let y = 184;
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(28, y - 18); ctx.lineTo(W - 28, y - 18); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('Layanan / BHP', 28, y);
+        ctx.textAlign = 'center'; ctx.fillText('Qty', W - 155, y);
+        ctx.textAlign = 'right'; ctx.fillText('Subtotal', W - 28, y);
+        ctx.beginPath(); ctx.moveTo(28, y + 8); ctx.lineTo(W - 28, y + 8); ctx.stroke();
+
+        y += 32;
+        billing.items.forEach(it => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#0f172a'; ctx.font = '14px sans-serif';
+          ctx.fillText(it.nama.substring(0, 32), 28, y);
+          ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+          ctx.fillText('@' + fmtRp(it.harga), 28, y + 15);
+          ctx.fillStyle = '#0f172a'; ctx.font = '14px sans-serif';
+          ctx.textAlign = 'center'; ctx.fillText(String(it.qty), W - 155, y + 5);
+          ctx.textAlign = 'right'; ctx.fillText(fmtRp(it.subtotal), W - 28, y + 5);
+          y += 42;
+        });
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(28, y - 12); ctx.lineTo(W - 28, y - 12); ctx.stroke();
+        y += 10;
+
+        ctx.font = '14px sans-serif'; ctx.fillStyle = '#334155';
+        ctx.textAlign = 'left'; ctx.fillText('Subtotal', 28, y);
+        ctx.textAlign = 'right'; ctx.fillText(fmtRp(billing.subtotal), W - 28, y);
+        y += 24;
+
+        if (billing.diskonNominal > 0) {
+          ctx.fillStyle = '#dc2626';
+          ctx.textAlign = 'left'; ctx.fillText('Diskon' + (billing.diskonLabel ? ' (' + billing.diskonLabel + ')' : ''), 28, y);
+          ctx.textAlign = 'right'; ctx.fillText('- ' + fmtRp(billing.diskonNominal), W - 28, y);
+          y += 26;
+        }
+
+        ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(28, y - 14); ctx.lineTo(W - 28, y - 14); ctx.stroke();
+        ctx.fillStyle = '#0f766e'; ctx.font = 'bold 19px sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('TOTAL', 28, y + 12);
+        ctx.textAlign = 'right'; ctx.fillText(fmtRp(billing.grandTotal), W - 28, y + 12);
+
+        ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Terima kasih atas kepercayaan Anda — Semoga lekas sembuh.', W / 2, y + 52);
+
+        const link = document.createElement('a');
+        link.download = (billing.invoiceNo || 'Invoice-MCCare') + '.png';
+        link.href = c.toDataURL('image/png');
+        link.click();
+      };
+
+      // --- 5. CACHE BUNDLE (PASIEN + KAMUS 3S + MASTER TARIF) ---
       function loadBundleFromLocal() {
         try {
           const saved = localStorage.getItem(BUNDLE_KEY);
@@ -651,38 +1063,27 @@
       function applyBundleToUI() {
         const cacheEl = document.getElementById('cacheStatusText');
         const pCount = (offlineBundle.patients || []).length;
-        const kCount = Object.keys(offlineBundle.kamus || {}).length;
+        const tCount = (offlineBundle.tarif || []).length;
         cacheEl.textContent = offlineBundle.updatedAt
-          ? `Cache: ${pCount} pasien, ${kCount} Kamus 3S (${offlineBundle.updatedAt})`
+          ? `Cache: ${pCount} pasien, ${tCount} tarif (${offlineBundle.updatedAt})`
           : 'Cache: Belum diunduh (Klik Tab Antrean)';
 
-        // Isi Dropdown Jenis Layanan
         if (offlineBundle.layanan && offlineBundle.layanan.length > 0) {
-          const selLay = document.getElementById('fullLayanan');
-          selLay.innerHTML = offlineBundle.layanan.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+          document.getElementById('fullLayanan').innerHTML = offlineBundle.layanan
+            .map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
         }
-
-        // Isi Dropdown Diagnosis Kamus 3S
-        const selDiag = document.getElementById('fullDiagSelect');
         const diags = Object.keys(offlineBundle.kamus || {});
-        selDiag.innerHTML = '<option value="">-- Pilih Diagnosis (Atau ketik manual di bawah) --</option>' +
+        document.getElementById('fullDiagSelect').innerHTML = '<option value="">-- Pilih Diagnosis --</option>' +
           diags.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
       }
 
-      // Saat Diagnosis 3S dipilih -> tampilkan checkbox SLKI, SIKI, Implementasi otomatis
       document.getElementById('fullDiagSelect').onchange = function () {
-        const diag = this.value;
-        const data = (offlineBundle.kamus || {})[diag];
-        const renderChips = (containerId, list, targetTextareaId) => {
-          const box = document.getElementById(containerId);
+        const data = (offlineBundle.kamus || {})[this.value];
+        const renderChips = (cid, list, tid) => {
+          const box = document.getElementById(cid);
           if (!list || list.length === 0) { box.innerHTML = ''; return; }
-          box.innerHTML = list.map(item => `
-            <label class="cb-chip"><input type="checkbox" value="${escapeHtml(item)}" checked> ${escapeHtml(item)}</label>
-          `).join('');
-          const syncText = () => {
-            const vals = Array.from(box.querySelectorAll('input:checked')).map(c => c.value);
-            document.getElementById(targetTextareaId).value = vals.join(', ');
-          };
+          box.innerHTML = list.map(item => `<label class="cb-chip"><input type="checkbox" value="${escapeHtml(item)}" checked> ${escapeHtml(item)}</label>`).join('');
+          const syncText = () => { document.getElementById(tid).value = Array.from(box.querySelectorAll('input:checked')).map(c => c.value).join(', '); };
           box.querySelectorAll('input').forEach(cb => cb.onchange = syncText);
           syncText();
         };
@@ -695,7 +1096,7 @@
         }
       };
 
-      // --- 4. AUTOCOMPLETE PASIEN OFFLINE ---
+      // --- 6. AUTOCOMPLETE PASIEN OFFLINE ---
       function bindPatientAutocomplete(inputId, listId, onSelect) {
         const inp = document.getElementById(inputId);
         const list = document.getElementById(listId);
@@ -705,40 +1106,20 @@
           const hits = (offlineBundle.patients || []).filter(p =>
             p.nama.toLowerCase().includes(q) || p.rm.toLowerCase().includes(q) || (p.hp4 && p.hp4.includes(q))
           ).slice(0, 10);
-          if (hits.length === 0) {
-            list.innerHTML = '<div class="ac-item" style="color:#64748b;">Tidak ditemukan di cache. Isi manual di bawah.</div>';
-          } else {
-            list.innerHTML = hits.map((p, idx) => `
-              <div class="ac-item" data-idx="${idx}">
-                <strong>${escapeHtml(p.nama)}</strong> <span style="color:#0f766e;font-family:monospace;">(${escapeHtml(p.rm)})</span>
-                ${p.hp4 ? `<span style="color:#64748b;font-size:11px;"> • HP ...${escapeHtml(p.hp4)}</span>` : ''}
-              </div>
-            `).join('');
-            list.querySelectorAll('[data-idx]').forEach(el => {
-              el.onclick = () => {
-                onSelect(hits[Number(el.dataset.idx)]);
-                inp.value = '';
-                list.style.display = 'none';
-              };
-            });
-          }
+          list.innerHTML = hits.length === 0
+            ? '<div class="ac-item" style="color:#64748b;">Tidak ditemukan di cache. Isi manual di bawah.</div>'
+            : hits.map((p, idx) => `<div class="ac-item" data-idx="${idx}"><strong>${escapeHtml(p.nama)}</strong> <span style="color:#0f766e;font-family:monospace;">(${escapeHtml(p.rm)})</span>${p.hp4 ? ` <span style="color:#64748b;">• HP ...${escapeHtml(p.hp4)}</span>` : ''}</div>`).join('');
+          list.querySelectorAll('[data-idx]').forEach(el => {
+            el.onclick = () => { onSelect(hits[Number(el.dataset.idx)]); inp.value = ''; list.style.display = 'none'; };
+          });
           list.style.display = 'block';
         });
-        document.addEventListener('click', (e) => {
-          if (!inp.contains(e.target) && !list.contains(e.target)) list.style.display = 'none';
-        });
+        document.addEventListener('click', (e) => { if (!inp.contains(e.target) && !list.contains(e.target)) list.style.display = 'none'; });
       }
+      bindPatientAutocomplete('cpptSearchInput', 'cpptAcList', (p) => { document.getElementById('offCpptRM').value = p.rm; document.getElementById('offCpptNama').value = p.nama; });
+      bindPatientAutocomplete('fullSearchInput', 'fullAcList', (p) => { document.getElementById('fullRM').value = p.rm; document.getElementById('fullNama').value = p.nama; });
 
-      bindPatientAutocomplete('cpptSearchInput', 'cpptAcList', (p) => {
-        document.getElementById('offCpptRM').value = p.rm;
-        document.getElementById('offCpptNama').value = p.nama;
-      });
-      bindPatientAutocomplete('fullSearchInput', 'fullAcList', (p) => {
-        document.getElementById('fullRM').value = p.rm;
-        document.getElementById('fullNama').value = p.nama;
-      });
-
-      // --- 5. NAVIGASI, ACCORDION, MODE BARU/LAMA & IMT AUTO ---
+      // --- 7. NAVIGASI, ACCORDION, MODE BARU/LAMA & IMT ---
       const panel = document.getElementById('offlinePanel');
       const fab = document.getElementById('btnOpenOfflineMode');
       const badge = document.getElementById('offlineQueueBadge');
@@ -754,9 +1135,7 @@
       }
       setDefaultDates();
 
-      document.querySelectorAll('.acc-head').forEach(btn => {
-        btn.onclick = () => btn.parentElement.classList.toggle('open');
-      });
+      document.querySelectorAll('.acc-head').forEach(btn => btn.onclick = () => btn.parentElement.classList.toggle('open'));
 
       function setFullMode(m) {
         fullMode = m;
@@ -786,20 +1165,16 @@
 
       fab.onclick = () => { panel.classList.add('show'); refreshQueueUI(); };
       document.getElementById('btnCloseOfflineMode').onclick = () => panel.classList.remove('show');
-
       document.querySelectorAll('.offline-tab').forEach(tab => {
         tab.onclick = () => {
           document.querySelectorAll('.offline-tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           const target = tab.dataset.tab;
-          document.querySelectorAll('[data-panel]').forEach(p => {
-            p.style.display = (p.dataset.panel === target) ? 'block' : 'none';
-          });
+          document.querySelectorAll('[data-panel]').forEach(p => p.style.display = (p.dataset.panel === target) ? 'block' : 'none');
           if (target === 'queue') refreshQueueUI();
         };
       });
 
-      // Preview Foto
       const bindPhoto = (inpId, prevId, setter) => {
         document.getElementById(inpId).onchange = async (e) => {
           const f = e.target.files[0];
@@ -814,17 +1189,21 @@
       bindPhoto('fullFotoAwalInput', 'fullFotoAwalPreview', (v) => fullFotoAwalBase64 = v);
       bindPhoto('fullFotoEvalInput', 'fullFotoEvalPreview', (v) => fullFotoEvalBase64 = v);
 
-      // --- 6. SIMPAN FORM KE INDEXEDDB ---
+      // --- 8. SIMPAN FORM KE INDEXEDDB + TAMPILKAN INVOICE JIKA ADA BILLING ---
       document.getElementById('offCpptForm').onsubmit = async (e) => {
         e.preventDefault();
+        const bill = collectOffBill('cppt');
+        const billingObj = bill.items.length > 0 ? { ...bill, invoiceNo: 'INV-OFF-' + Date.now().toString().slice(-6) } : null;
+        const nama = document.getElementById('offCpptNama').value.trim();
+        const rm = document.getElementById('offCpptRM').value.trim();
+        const savedAt = new Date().toLocaleString('id-ID');
+
         await addQueueItem({
-          type: 'CPPT',
-          savedAt: new Date().toLocaleString('id-ID'),
-          hasPhoto: !!cpptFotoBase64,
+          type: 'CPPT', savedAt, hasPhoto: !!cpptFotoBase64,
           data: {
-            ID_Rekam_Medis: document.getElementById('offCpptRM').value.trim(),
+            ID_Rekam_Medis: rm,
             No_Telp: document.getElementById('offCpptHP').value.trim(),
-            Nama_Pasien: document.getElementById('offCpptNama').value.trim(),
+            Nama_Pasien: nama,
             Waktu_Catatan: document.getElementById('offCpptWaktu').value,
             Evaluasi_Subjektif: document.getElementById('offCpptS').value.trim(),
             Evaluasi_Objektif: document.getElementById('offCpptO').value.trim(),
@@ -834,20 +1213,22 @@
             Luka_Lebar: document.getElementById('offCpptLebar').value,
             Luka_Dalam: document.getElementById('offCpptDalam').value,
             Tgl_Kontrol: document.getElementById('offCpptKontrol').value,
-            Foto_Base64: cpptFotoBase64
+            Foto_Base64: cpptFotoBase64,
+            Billing_Offline: billingObj
           }
         });
         e.target.reset();
         cpptFotoBase64 = '';
         document.getElementById('offCpptFotoPreview').style.display = 'none';
+        resetOffBill('cppt');
         setDefaultDates();
         await refreshQueueUI();
-        alert('CPPT tersimpan aman di memori HP!');
+        if (billingObj) openOfflineInvoice(billingObj, { nama, rm, waktu: savedAt });
+        else alert('CPPT tersimpan aman di memori HP!');
       };
 
       document.getElementById('offFullForm').onsubmit = async (e) => {
         e.preventDefault();
-        // Rangkai format PES Diagnosis
         const diagBase = document.getElementById('fullDiagSelect').value.trim();
         const bd = document.getElementById('fullDiagBD').value.trim();
         const dd = document.getElementById('fullDiagDD').value.trim();
@@ -858,15 +1239,16 @@
         if (manualDiag) finalDiag = finalDiag ? (finalDiag + '\n' + manualDiag) : manualDiag;
 
         const twaList = Array.from(document.querySelectorAll('#fullTwaBox input:checked')).map(c => c.value).join(', ');
+        const bill = collectOffBill('full');
+        const billingObj = bill.items.length > 0 ? { ...bill, invoiceNo: 'INV-OFF-' + Date.now().toString().slice(-6) } : null;
+        const nama = document.getElementById('fullNama').value.trim();
+        const rm = fullMode === 'LAMA' ? document.getElementById('fullRM').value.trim() : '';
+        const savedAt = new Date().toLocaleString('id-ID');
 
         await addQueueItem({
-          type: 'ASUHAN_LENGKAP',
-          savedAt: new Date().toLocaleString('id-ID'),
-          hasPhoto: !!(fullFotoAwalBase64 || fullFotoEvalBase64),
+          type: 'ASUHAN_LENGKAP', savedAt, hasPhoto: !!(fullFotoAwalBase64 || fullFotoEvalBase64),
           data: {
-            mode: fullMode,
-            ID_Rekam_Medis: fullMode === 'LAMA' ? document.getElementById('fullRM').value.trim() : '',
-            Nama_Pasien: document.getElementById('fullNama').value.trim(),
+            mode: fullMode, ID_Rekam_Medis: rm, Nama_Pasien: nama,
             Waktu_Masuk: document.getElementById('fullWaktu').value,
             NIK: document.getElementById('fullNIK').value.trim(),
             No_Telp: fullMode === 'LAMA' ? document.getElementById('fullHPLama').value.trim() : document.getElementById('fullHP').value.trim(),
@@ -912,21 +1294,23 @@
             Evaluasi_Perencanaan: document.getElementById('fullEvalP').value.trim(),
             Status_Asuhan: document.getElementById('fullStatus').value,
             Tgl_Kontrol: document.getElementById('fullKontrol').value,
-            Foto_Evaluasi_Base64: fullFotoEvalBase64
+            Foto_Evaluasi_Base64: fullFotoEvalBase64,
+            Billing_Offline: billingObj
           }
         });
         e.target.reset();
-        fullFotoAwalBase64 = '';
-        fullFotoEvalBase64 = '';
+        fullFotoAwalBase64 = ''; fullFotoEvalBase64 = '';
         document.getElementById('fullFotoAwalPreview').style.display = 'none';
         document.getElementById('fullFotoEvalPreview').style.display = 'none';
         ['fullLuaranChips', 'fullIntvChips', 'fullImplChips'].forEach(id => document.getElementById(id).innerHTML = '');
+        resetOffBill('full');
         setDefaultDates();
         await refreshQueueUI();
-        alert('Pengkajian Lengkap tersimpan aman di memori HP!');
+        if (billingObj) openOfflineInvoice(billingObj, { nama, rm, waktu: savedAt });
+        else alert('Pengkajian Lengkap tersimpan aman di memori HP!');
       };
 
-      // --- 7. DAFTAR ANTREAN & MODAL KOREKSI NO. RM ---
+      // --- 9. DAFTAR ANTREAN, TOMBOL INVOICE & MODAL KOREKSI RM ---
       let cachedQueueItems = [];
       const editModal = document.getElementById('editQueueModal');
 
@@ -943,18 +1327,20 @@
           return;
         }
         listEl.innerHTML = cachedQueueItems.map(it => {
-          const labelType = it.type === 'CPPT'
-            ? 'CPPT HOMECARE'
-            : (it.data.mode === 'LAMA' ? 'KUNJUNGAN LAMA (LENGKAP)' : 'PASIEN BARU (LENGKAP)');
+          const labelType = it.type === 'CPPT' ? 'CPPT HOMECARE' : (it.data.mode === 'LAMA' ? 'KUNJUNGAN LAMA' : 'PASIEN BARU');
           const colorType = it.type === 'CPPT' ? '#0f766e' : (it.data.mode === 'LAMA' ? '#7c3aed' : '#2563eb');
+          const bill = it.data.Billing_Offline;
+          const billTag = bill ? `<div style="font-size:11px;font-weight:700;color:${bill.status === 'Lunas' ? '#15803d' : '#b91c1c'};margin-top:2px;">${fmtRp(bill.grandTotal)} • ${escapeHtml(bill.status)}</div>` : '';
           return `
             <div class="off-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div style="min-width:0;flex:1;">
                 <div style="font-size:10px;font-weight:800;color:${colorType};">${labelType}</div>
                 <div style="font-size:13px;font-weight:700;">${escapeHtml(it.data.Nama_Pasien || '-')} ${it.data.ID_Rekam_Medis ? `<span style="font-family:monospace;color:#0f766e;">(${escapeHtml(it.data.ID_Rekam_Medis)})</span>` : ''}</div>
                 <div style="font-size:11px;color:#64748b;">${escapeHtml(it.savedAt)} ${it.hasPhoto ? '• + Foto' : ''}</div>
+                ${billTag}
               </div>
-              <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+                ${bill ? `<button type="button" class="off-btn off-btn-sm off-btn-inv" data-inv-id="${it.id}">Invoice</button>` : ''}
                 <button type="button" class="off-btn off-btn-sm off-btn-edit" data-edit-id="${it.id}">Koreksi RM</button>
                 <button type="button" class="off-btn off-btn-sm off-btn-danger" data-del-id="${it.id}">Hapus</button>
               </div>
@@ -962,18 +1348,25 @@
           `;
         }).join('');
 
+        listEl.querySelectorAll('[data-inv-id]').forEach(btn => {
+          btn.onclick = () => {
+            const it = cachedQueueItems.find(x => x.id === Number(btn.dataset.invId));
+            if (it && it.data.Billing_Offline) {
+              openOfflineInvoice(it.data.Billing_Offline, { nama: it.data.Nama_Pasien, rm: it.data.ID_Rekam_Medis, waktu: it.savedAt });
+            }
+          };
+        });
         listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
           btn.onclick = () => {
-            const item = cachedQueueItems.find(x => x.id === Number(btn.dataset.editId));
-            if (!item) return;
-            document.getElementById('editQueueId').value = item.id;
-            document.getElementById('editQueueRM').value = item.data.ID_Rekam_Medis || '';
-            document.getElementById('editQueueNama').value = item.data.Nama_Pasien || '';
-            document.getElementById('editQueueHP').value = item.data.No_Telp || '';
+            const it = cachedQueueItems.find(x => x.id === Number(btn.dataset.editId));
+            if (!it) return;
+            document.getElementById('editQueueId').value = it.id;
+            document.getElementById('editQueueRM').value = it.data.ID_Rekam_Medis || '';
+            document.getElementById('editQueueNama').value = it.data.Nama_Pasien || '';
+            document.getElementById('editQueueHP').value = it.data.No_Telp || '';
             editModal.classList.add('show');
           };
         });
-
         listEl.querySelectorAll('[data-del-id]').forEach(btn => {
           btn.onclick = async () => {
             if (confirm('Hapus data antrean ini dari HP?')) {
@@ -986,22 +1379,21 @@
 
       document.getElementById('btnCancelEditQueue').onclick = () => editModal.classList.remove('show');
       document.getElementById('btnSaveEditQueue').onclick = async () => {
-        const id = Number(document.getElementById('editQueueId').value);
-        const item = cachedQueueItems.find(x => x.id === id);
-        if (!item) return;
-        item.data.ID_Rekam_Medis = document.getElementById('editQueueRM').value.trim();
-        item.data.Nama_Pasien = document.getElementById('editQueueNama').value.trim();
-        item.data.No_Telp = document.getElementById('editQueueHP').value.trim();
-        await updateQueueItem(item);
+        const it = cachedQueueItems.find(x => x.id === Number(document.getElementById('editQueueId').value));
+        if (!it) return;
+        it.data.ID_Rekam_Medis = document.getElementById('editQueueRM').value.trim();
+        it.data.Nama_Pasien = document.getElementById('editQueueNama').value.trim();
+        it.data.No_Telp = document.getElementById('editQueueHP').value.trim();
+        await updateQueueItem(it);
         editModal.classList.remove('show');
         await refreshQueueUI();
       };
 
-      // --- 8. AMBIL CACHE HOMECARE & SINKRONISASI KE SERVER ---
+      // --- 10. AMBIL CACHE HOMECARE & SINKRONISASI ---
       async function fetchOfflineBundle(email, password, silent = false) {
         const execUrl = document.getElementById('appFrame').getAttribute('src');
         const msgEl = document.getElementById('syncProgressMsg');
-        if (!silent) msgEl.textContent = 'Mengunduh direktori pasien ringkas & Kamus 3S...';
+        if (!silent) msgEl.textContent = 'Mengunduh direktori pasien, Kamus 3S & Master Tarif...';
         try {
           const resp = await fetch(execUrl, {
             method: 'POST',
@@ -1014,19 +1406,14 @@
             offlineBundle = resJson.bundle;
             localStorage.setItem(BUNDLE_KEY, JSON.stringify(offlineBundle));
             applyBundleToUI();
-            if (!silent) {
-              msgEl.textContent = `Cache siap! (${offlineBundle.patients.length} pasien & ${Object.keys(offlineBundle.kamus).length} Kamus 3S tersimpan di HP).`;
-            }
+            if (!silent) msgEl.textContent = `Cache siap! (${offlineBundle.patients.length} pasien, ${Object.keys(offlineBundle.kamus).length} Kamus 3S, ${(offlineBundle.tarif || []).length} tarif).`;
             return true;
           } else if (!silent) {
             msgEl.textContent = '';
             alert('Gagal mengunduh cache: ' + (resJson.message || 'Cek Email/Password.'));
           }
         } catch (err) {
-          if (!silent) {
-            msgEl.textContent = '';
-            alert('Gagal terhubung ke server Google: ' + err.message);
-          }
+          if (!silent) { msgEl.textContent = ''; alert('Gagal terhubung ke server Google: ' + err.message); }
         }
         return false;
       }
@@ -1034,8 +1421,8 @@
       document.getElementById('btnFetchOfflineBundle').onclick = async () => {
         const email = document.getElementById('syncEmail').value.trim();
         const password = document.getElementById('syncPassword').value.trim();
-        if (!navigator.onLine) return alert('HP sedang offline. Aktifkan internet untuk memperbarui cache.');
-        if (!email || !password) return alert('Masukkan Email & Password EMR Anda terlebih dahulu.');
+        if (!navigator.onLine) return alert('HP sedang offline.');
+        if (!email || !password) return alert('Masukkan Email & Password EMR Anda.');
         const btn = document.getElementById('btnFetchOfflineBundle');
         btn.disabled = true;
         await fetchOfflineBundle(email, password, false);
@@ -1048,8 +1435,8 @@
         const msgEl = document.getElementById('syncProgressMsg');
         const btn = document.getElementById('btnSyncAllNow');
 
-        if (!navigator.onLine) return alert('HP masih offline. Aktifkan internet terlebih dahulu.');
-        if (!email || !password) return alert('Masukkan Email & Password EMR Anda untuk verifikasi upload.');
+        if (!navigator.onLine) return alert('HP masih offline.');
+        if (!email || !password) return alert('Masukkan Email & Password EMR Anda.');
 
         const items = await getAllQueueItems();
         if (items.length === 0) return alert('Tidak ada data yang perlu disinkronisasi.');
@@ -1083,11 +1470,7 @@
           }
         }
 
-        // Otomatis perbarui cache direktori pasien & Kamus 3S jika ada upload sukses
-        if (sukses > 0) {
-          await fetchOfflineBundle(email, password, true);
-        }
-
+        if (sukses > 0) await fetchOfflineBundle(email, password, true);
         btn.disabled = false;
         document.getElementById('syncPassword').value = '';
         msgEl.textContent = `Selesai: ${sukses} berhasil di-upload & dihapus dari HP, ${gagal} gagal.`;
@@ -1120,6 +1503,7 @@
   <script>
     (function () {
       const exitModal = document.getElementById('pwaExitModal');
+      const invModal = document.getElementById('offlineInvoiceModal');
       const editModal = document.getElementById('editQueueModal');
       const offlinePanel = document.getElementById('offlinePanel');
       const btnCancel = document.getElementById('btnPwaCancelExit');
@@ -1131,29 +1515,17 @@
           history.pushState({ pwaGuard: true }, '', location.href);
         }
       }
-
       window.addEventListener('load', armBackGuard);
 
       window.addEventListener('popstate', function () {
         if (allowExit) return;
-        if (editModal && editModal.classList.contains('show')) {
-          editModal.classList.remove('show');
-          armBackGuard();
-          return;
-        }
-        if (offlinePanel && offlinePanel.classList.contains('show')) {
-          offlinePanel.classList.remove('show');
-          armBackGuard();
-          return;
-        }
+        if (invModal && invModal.classList.contains('show')) { invModal.classList.remove('show'); armBackGuard(); return; }
+        if (editModal && editModal.classList.contains('show')) { editModal.classList.remove('show'); armBackGuard(); return; }
+        if (offlinePanel && offlinePanel.classList.contains('show')) { offlinePanel.classList.remove('show'); armBackGuard(); return; }
         exitModal.classList.add('show');
       });
 
-      btnCancel.addEventListener('click', function () {
-        exitModal.classList.remove('show');
-        armBackGuard();
-      });
-
+      btnCancel.addEventListener('click', function () { exitModal.classList.remove('show'); armBackGuard(); });
       btnConfirm.addEventListener('click', function () {
         allowExit = true;
         exitModal.classList.remove('show');
